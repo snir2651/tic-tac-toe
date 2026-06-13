@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>איקס עיגול</title>
+<style>
+  body { font-family: Arial; text-align: center; background: #f0f0f0; }
+  h1 { color: #333; }
+  #board { display: grid; grid-template-columns: repeat(3, 100px); grid-template-rows: repeat(3, 100px); gap: 5px; justify-content: center; margin: 20px auto; }
+  .cell { background: #fff; border: 2px solid #333; font-size: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; }
+  #status { font-size: 24px; margin: 10px; }
+  button { font-size: 18px; padding: 8px 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>איקס עיגול</h1>
+<div id="status">תור של: X</div>
+<div id="board"></div>
+<button onclick="reset()">משחק חדש</button>
+
+<script>
+let board = Array(9).fill(null);
+let current = 'X';
+let gameOver = false;
+
+const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function render() {
+  const b = document.getElementById('board');
+  b.innerHTML = '';
+  board.forEach((val, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.textContent = val || '';
+    cell.onclick = () => move(i);
+    b.appendChild(cell);
+  });
+}
+
+function move(i) {
+  if (board[i] || gameOver) return;
+  board[i] = current;
+  const win = wins.find(w => w.every(idx => board[idx] === current));
+  if (win) {
+    document.getElementById('status').textContent = `${current} ניצח!`;
+    gameOver = true;
+  } else if (board.every(c => c)) {
+    document.getElementById('status').textContent = 'שוויון!';
+    gameOver = true;
+  } else {
+    current = current === 'X' ? 'O' : 'X';
+    document.getElementById('status').textContent = `תור של: ${current}`;
+  }
+  render();
+}
+
+function reset() {
+  board = Array(9).fill(null);
+  current = 'X';
+  gameOver = false;
+  document.getElementById('status').textContent = 'תור של: X';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
